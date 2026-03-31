@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { colorFor, initials } from '../constants';
 
@@ -20,9 +20,10 @@ const GInput = ({ label, name, val, onChange, type='text' }) => (
 const ContactForm = ({ contacts, setContacts, edit }) => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const fileInputRef = useRef(null);
   
   const [form, setForm] = useState({ 
-    first:'', last:'', email:'', phone:'', company:'', label:'Mobile' 
+    first:'', last:'', email:'', phone:'', company:'', label:'Mobile', photo: ''
   });
 
   useEffect(() => {
@@ -33,6 +34,19 @@ const ContactForm = ({ contacts, setContacts, edit }) => {
   }, [edit, id, contacts]);
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+
+  const handlePhotoClick = () => fileInputRef.current.click();
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setForm(f => ({ ...f, photo: reader.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const save = () => {
     if (!form.first.trim()) return alert('First name is required');
@@ -59,13 +73,28 @@ const ContactForm = ({ contacts, setContacts, edit }) => {
       <div className="form-avatar-wrap">
         <div style={{ 
           width:80, height:80, borderRadius:'50%', 
-          background: form.first ? colorFor(form.first) : '#9aa0a6', 
+          background: (!form.photo && form.first) ? colorFor(form.first) : '#9aa0a6', 
           display:'flex', alignItems:'center', justifyContent:'center', 
-          fontSize:32, color:'white', fontFamily:"'Google Sans',sans-serif" 
+          fontSize:32, color:'white', fontFamily:"'Google Sans',sans-serif",
+          overflow: 'hidden'
         }}>
-          {form.first ? initials(form) : <i className="bi bi-person" style={{fontSize:36}}></i>}
+          {form.photo ? (
+            <img src={form.photo} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            form.first ? initials(form) : <i className="bi bi-person" style={{fontSize:36}}></i>
+          )}
         </div>
-        <button className="btn-cancel" style={{fontSize:13}}><i className="bi bi-camera me-1"></i>Add photo</button>
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          style={{ display: 'none' }} 
+          accept="image/*" 
+          onChange={handlePhotoChange} 
+        />
+        <button className="btn-cancel" style={{fontSize:13}} onClick={handlePhotoClick}>
+          <i className="bi bi-camera me-1"></i>
+          {form.photo ? 'Change photo' : 'Add photo'}
+        </button>
       </div>
 
       {/* Name */}

@@ -4,6 +4,7 @@ import { NavLink, Link } from 'react-router-dom';
 const Sidebar = () => {
   const navItems = [
     { to:'/',          icon:'bi-people', label:'Contacts' },
+    { to:'/starred',   icon:'bi-star', label:'Starred contacts' },
     { to:'/frequent',  icon:'bi-clock-history', label:'Frequently contacted' },
     { to:'/directory', icon:'bi-building', label:'Directory' },
   ];

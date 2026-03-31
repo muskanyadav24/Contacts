@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Avatar from './Avatar';
 import { colorFor, initials, fullName } from '../constants';
 
-const ContactDetail = ({ contacts, onDelete }) => {
+const ContactDetail = ({ contacts, onDelete, onRestore, onPermanentDelete, onToggleStar, onUpdateLabels }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const c = contacts.find(x => x.id === parseInt(id));
@@ -17,37 +17,90 @@ const ContactDetail = ({ contacts, onDelete }) => {
   );
 
   const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete ${fullName(c)}?`)) {
-      onDelete(c.id);
-      navigate('/');
+    if (c.isDeleted) {
+      if (window.confirm(`Permanently delete ${fullName(c)}? This action cannot be undone.`)) {
+        onPermanentDelete(c.id);
+        navigate('/trash');
+      }
+    } else {
+      if (window.confirm(`Move ${fullName(c)} to trash?`)) {
+        onDelete(c.id);
+        navigate('/');
+      }
     }
+  };
+
+  const handleRestore = () => {
+    onRestore(c.id);
+    navigate('/');
   };
 
   return (
     <div className="detail-page">
+      {c.isDeleted && (
+        <div className="alert alert-warning d-flex align-items-center gap-3 mb-4" style={{borderRadius:8, background:'var(--secondary-container)', color:'var(--on-secondary-container)', border:'none', padding:'12px 16px'}}>
+          <i className="bi bi-info-circle" style={{fontSize:20}}></i>
+          <div style={{flex:1, fontSize:14}}>This contact is in Trash. It will be permanently deleted after 30 days.</div>
+          <button className="btn-save btn-sm" style={{padding:'4px 12px', fontSize:13}} onClick={handleRestore}>Restore</button>
+        </div>
+      )}
+
       <div style={{display:'flex', alignItems:'center', gap:8, marginBottom:24}}>
         <button className="icon-btn" onClick={()=>navigate(-1)} title="Back"><i className="bi bi-arrow-left"></i></button>
         <div style={{flex:1}}></div>
-        <Link to={`/edit/${c.id}`} className="icon-btn" title="Edit"><i className="bi bi-pencil"></i></Link>
-        <button className="icon-btn" title="Delete" onClick={handleDelete}><i className="bi bi-trash"></i></button>
-        <button className="icon-btn" title="Favorite"><i className="bi bi-star"></i></button>
+        {!c.isDeleted && <Link to={`/edit/${c.id}`} className="icon-btn" title="Edit"><i className="bi bi-pencil"></i></Link>}
+        <button className="icon-btn" title={c.isDeleted ? "Delete permanently" : "Delete"} onClick={handleDelete}>
+          <i className={`bi ${c.isDeleted ? 'bi-trash3-fill' : 'bi-trash'}`}></i>
+        </button>
+        {!c.isDeleted && (
+          <button className="icon-btn" title="Favorite" onClick={() => onToggleStar(c.id)}>
+            <i className={`bi ${c.isStarred ? 'bi-star-fill text-warning' : 'bi-star'}`}></i>
+          </button>
+        )}
+        <div className="dropdown">
+          <button className="icon-btn" data-bs-toggle="dropdown" title="Labels"><i className="bi bi-tag"></i></button>
+          <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0">
+            <li><h6 className="dropdown-header">Manage Labels</h6></li>
+            {['Work', 'Friends', 'Family'].map(l => {
+              const isActive = (c.labels || []).includes(l.toLowerCase()) || (c.label?.toLowerCase() === l.toLowerCase());
+              return (
+                <li key={l}>
+                  <button className="dropdown-item d-flex align-items-center justify-content-between" onClick={() => onUpdateLabels(c.id, l)}>
+                    {l}
+                    {isActive && <i className="bi bi-check text-primary"></i>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         <button className="icon-btn" title="More"><i className="bi bi-three-dots-vertical"></i></button>
       </div>
 
       <div className="detail-hero">
         <div className="avatar-lg" style={{ 
-          width:96, height:96, background: colorFor(c.first), 
+          width:96, height:96, background: !c.photo ? colorFor(c.first) : 'transparent', 
           borderRadius:'50%', display:'flex', alignItems:'center', 
           justifyContent:'center', fontSize:40, color:'white', 
-          fontFamily:"'Google Sans',sans-serif" 
+          fontFamily:"'Google Sans',sans-serif", overflow: 'hidden' 
         }}>
-          {initials(c)}
+          {c.photo ? (
+            <img src={c.photo} alt={c.first} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            initials(c)
+          )}
         </div>
         <div className="name-area">
-          <h2>{fullName(c)}</h2>
+          <div className="d-flex align-items-center gap-2">
+            <h2>{fullName(c)}</h2>
+            {c.isStarred && <i className="bi bi-star-fill text-warning" style={{fontSize:20}}></i>}
+          </div>
           {c.company && <p>{c.company}</p>}
-          <div style={{marginTop:8, display:'flex', gap:6, flexWrap:'wrap'}}>
-            <span className="chip"><i className="bi bi-person"></i> {c.label || 'Mobile'}</span>
+          <div style={{marginTop:8, display:'flex', gap:6, flexWrap:'wrap', minHeight:32}}>
+            {(c.labels || (c.label ? [c.label.toLowerCase()] : [])).map(l => (
+              <span key={l} className="chip text-capitalize"><i className="bi bi-tag"></i> {l}</span>
+            ))}
+            {!(c.labels?.length || c.label) && <span className="chip text-muted" style={{opacity:0.6}}>No labels</span>}
           </div>
         </div>
       </div>
