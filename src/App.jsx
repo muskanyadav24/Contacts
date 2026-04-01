@@ -11,6 +11,18 @@ import { SEED } from './constants';
 
 function App() {
   const [q, setQ] = useState('');
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('google_contacts_theme') || 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('google_contacts_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
   
   // Separate states for active contacts and trash
   const [contacts, setContacts] = useState(() => {
@@ -65,7 +77,7 @@ function App() {
         const newLabels = currentLabels.includes(label.toLowerCase()) 
           ? currentLabels.filter(l => l !== label.toLowerCase()) 
           : [...currentLabels, label.toLowerCase()];
-        return { ...c, labels: newLabels, label: label };
+        return { ...c, labels: newLabels, label: label};
       }
       return c;
     });
@@ -75,7 +87,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <TopBar q={q} setQ={setQ} />
+      <TopBar q={q} setQ={setQ} theme={theme} onToggleTheme={toggleTheme} />
       <div className="app-layout">
         <Sidebar />
         <main className="main">

@@ -16,12 +16,33 @@
   --outline: #dadce0;
   --primary-container: #e8f0fe;
   --ripple: rgba(26, 115, 232, 0.08);
+  --secondary-container: #feefe3;
+  --on-secondary-container: #202124;
+  --surface-hover: rgba(60, 64, 67, 0.08);
+  --primary-hover: #d2e3fc;
+}
+
+[data-theme='dark'] {
+  --surface: #1f1f1f;
+  --surface-variant: #2d2e30;
+  --on-surface: #e3e3e3;
+  --on-surface-variant: #c4c7c5;
+  --outline: #444746;
+  --primary-container: #004a77;
+  --secondary-container: #3c4043;
+  --on-secondary-container: #e3e3e3;
+  --google-blue: #a8c7fa;
+  --google-blue-hover: #0842a0;
+  --ripple: rgba(168, 199, 250, 0.15);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --primary-hover: #0842a0;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 body {
@@ -81,6 +102,7 @@ body {
   transform: translateY(-50%);
   color: var(--on-surface-variant);
   font-size: 18px;
+  opacity: 0.7;
 }
 
 .search-input {
@@ -129,7 +151,7 @@ body {
 }
 
 .icon-btn:hover {
-  background: var(--surface-variant);
+  background: var(--surface-hover);
 }
 
 .avatar-btn {
@@ -187,8 +209,8 @@ body {
 }
 
 .create-btn:hover {
-  background: #d2e3fc;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+  background: var(--primary-hover);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
   color: var(--google-blue);
 }
 
@@ -223,7 +245,7 @@ body {
 }
 
 .nav-item:hover {
-  background: var(--surface-variant);
+  background: var(--surface-hover);
   color: var(--on-surface);
 }
 
@@ -231,6 +253,11 @@ body {
   background: var(--primary-container);
   color: var(--google-blue);
   font-weight: 500;
+}
+
+[data-theme='dark'] .nav-item.active {
+  color: #a8c7fa;
+  background: #2d2e30;
 }
 
 .nav-item .bi {
@@ -286,7 +313,7 @@ body {
 }
 
 .sort-btn:hover {
-  background: var(--surface-variant);
+  background: var(--surface-hover);
 }
 
 /* Alpha scroll headers */
@@ -302,6 +329,10 @@ body {
   z-index: 10;
 }
 
+.alpha-section {
+  background: var(--surface);
+}
+
 .contact-row {
   display: flex;
   align-items: center;
@@ -313,10 +344,11 @@ body {
   text-decoration: none;
   color: inherit;
   border-radius: 0;
+  background: var(--surface);
 }
 
 .contact-row:hover {
-  background: var(--surface-variant);
+  background: var(--surface-hover);
 }
 
 .contact-row .avatar {
@@ -428,7 +460,7 @@ body {
 }
 
 .detail-action-btn:hover {
-  background: var(--primary-container);
+  background: var(--surface-hover);
 }
 
 .detail-action-btn .bi {

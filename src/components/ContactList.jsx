@@ -7,7 +7,7 @@ const ContactList = ({ contacts, q, type = 'all' }) => {
   const { name: labelName } = useParams();
 
   const filtered = useMemo(() => {
-    const s = q.toLowerCase();
+    const s = q.trim().toLowerCase();
     let base = contacts;
 
     if (type === 'trash') {
@@ -45,7 +45,7 @@ const ContactList = ({ contacts, q, type = 'all' }) => {
       type === 'starred' ? 'Starred contacts' :
         'Contacts';
 
-  if (!filtered.length && q) return (
+  if (!filtered.length && q.trim()) return (
     <div className="empty-state">
       <i className="bi bi-search"></i>
       <h3>No results for "{q}"</h3>
