@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const TopBar = ({ q, setQ, theme, onToggleTheme }) => {
+const TopBar = ({ q, setQ, theme, onToggleTheme, onToggleSidebar }) => {
   return (
     <div className="topbar">
+      <button className="icon-btn menu-btn d-md-none" onClick={onToggleSidebar} title="Main menu">
+        <i className="bi bi-list"></i>
+      </button>
       <Link to="/" className="logo">
         <svg height="28">
           <text y="20" fontFamily="'Google Sans',sans-serif" fontSize="22" fill="var(--on-surface-variant)">Contacts</text>

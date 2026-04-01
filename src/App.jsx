@@ -11,6 +11,7 @@ import { SEED } from './constants';
 
 function App() {
   const [q, setQ] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('google_contacts_theme') || 'light';
   });
@@ -87,9 +88,10 @@ function App() {
 
   return (
     <BrowserRouter>
-      <TopBar q={q} setQ={setQ} theme={theme} onToggleTheme={toggleTheme} />
+      <TopBar q={q} setQ={setQ} theme={theme} onToggleTheme={toggleTheme} onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
       <div className="app-layout">
-        <Sidebar />
+        <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+        {isSidebarOpen && <div className="sidebar-overlay" onClick={() => setIsSidebarOpen(false)}></div>}
         <main className="main">
           <Routes>
             <Route path="/" element={<ContactList contacts={contacts} q={q} type="all" />} />
